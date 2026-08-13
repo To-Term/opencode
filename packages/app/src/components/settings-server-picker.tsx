@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/solid-query"
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query"
 import { type ParentProps, Show } from "solid-js"
 import { useGlobal } from "@/context/global"
 import { ModelsProvider } from "@/context/models"
@@ -16,10 +16,17 @@ export function SettingsServerScope(props: ParentProps) {
 }
 
 export function SettingsServerDataScope(props: ParentProps<{ server: ServerConnection.Any }>) {
-  const global = useGlobal()
-  const serverCtx = () => global.ensureServerCtx(props.server)
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        refetchOnReconnect: false,
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
+      },
+    },
+  })
   return (
-    <QueryClientProvider client={serverCtx().queryClient}>
+    <QueryClientProvider client={queryClient}>
       <ServerSDKProvider server={props.server}>
         <ServerSyncProvider server={props.server}>
           <ModelsProvider>{props.children}</ModelsProvider>
